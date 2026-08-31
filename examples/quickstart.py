@@ -31,8 +31,9 @@ OUTPUT_TYPES = (
     "pe_portfolios",
 )
 
-# Flat-rate types let us quote a price before the run finishes. The per-record
-# types don't, so we read the price off the completed run instead.
+# Match-based types charge per URL where something is found, so 70 x URL count
+# is a ceiling we can quote before the run finishes. Per-record types can't be
+# quoted at all up front; we read the price off the completed run instead.
 FLAT_RATE_CREDITS_PER_URL = {"parent_companies": 70, "pe_ownership": 70}
 
 POLL_INTERVAL_SECONDS = 15
@@ -85,10 +86,10 @@ def poll_until_complete(client: httpx.Client, run_id: str) -> dict:
 
 
 def download_run(client: httpx.Client, run_id: str) -> str:
-    """CHARGES CREDITS on first call. Returns a presigned CSV URL (1-hour TTL).
+    """CHARGES CREDITS on first call. Returns a short download link (1-hour TTL).
 
     Re-downloads are free forever — is_purchased persists. If the link expires
-    (HTTP 403, 'Request has expired'), just call this again at no cost.
+    (HTTP 410, 'link has expired'), just call this again at no cost.
     """
     result = api(client, "POST", f"/v1/batch/run/{run_id}/download")
     return result["download_url"]
@@ -121,14 +122,14 @@ def main() -> None:
         balance = credits["available_credits"]
         print(f"  balance: {balance:,} credits\n")
 
-        # Quote the flat-rate portion up front. Per-record types can't be quoted
-        # until their run completes.
+        # Quote the match-based ceiling up front (only URLs with a match are
+        # charged). Per-record types can't be quoted until their run completes.
         flat = sum(
             FLAT_RATE_CREDITS_PER_URL.get(t, 0) * len(args.urls) for t in args.output_types
         )
         per_record = [t for t in args.output_types if t not in FLAT_RATE_CREDITS_PER_URL]
         if flat:
-            print(f"Flat-rate portion: {flat:,} credits")
+            print(f"Match-based portion: at most {flat:,} credits (no-match URLs are free)")
         if per_record:
             print(f"Per-record types ({', '.join(per_record)}): priced after the run completes")
         print()
@@ -159,7 +160,7 @@ def main() -> None:
 
         for run in completed:
             url = download_run(client, run["run_id"])
-            # The presigned URL needs no auth header. Fetch it with a bare client.
+            # The download link needs no auth header (it redirects to a signed S3 URL).
             with httpx.Client(timeout=300.0, follow_redirects=True) as anon:
                 csv = anon.get(url)
                 csv.raise_for_status()

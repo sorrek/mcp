@@ -14,7 +14,8 @@ MCP-compatible client to [Magellan Data](https://magellandata.io)'s Spotlight pl
 and ask who owns whom — parent companies, PE backing, corporate families, and portfolio
 siblings — over lists of thousands of companies at a time.
 
-Hosted server. No install. Bring your own API key.
+Hosted server. No install. Connect with an API key, or via OAuth from hosted
+connectors like claude.ai.
 
 ```
 https://spotlight-mcp.magellandata.io/mcp
@@ -122,19 +123,41 @@ with a number, you're connected. That call is free.
 
 ---
 
+## Authentication
+
+Two methods are supported; use whichever fits how you're connecting.
+
+**API keys** (`mgln_sk_live_…`) — for local and CLI clients like Claude Code, Cursor, or
+anything you configure by hand. Generate a key in the
+[Spotlight dashboard](https://magellandata.io) and pass it as a Bearer token in the
+`Authorization` header, as shown in the quick start above. Usage is billed to the key
+that made the call.
+
+**OAuth 2.1** — for hosted connectors such as claude.ai and ChatGPT. There's nothing
+OAuth-specific to set up on your side: when you add the connector (from the directory,
+or as a custom connector where the platform holds the client credentials), you'll be
+sent to Spotlight to sign in and approve access — the usual "connect, sign in, allow"
+flow — and the client handles tokens from there. Usage is billed to the Spotlight
+account you approved with.
+
+Either way, every request is authenticated and attributed to one Spotlight account —
+the two methods differ only in how the credential reaches the server.
+
+---
+
 ## What you can look up
 
 | Output type | Answers | Cost |
 | --- | --- | --- |
-| `parent_companies` | Is this company a subsidiary, and of whom? | 70 credits per URL |
-| `pe_ownership` | Is it PE-backed, by which firm, and what deal type? | 70 credits per URL |
-| `corporate_families` | Every subsidiary and sister company under a shared parent | 20 credits per record returned |
-| `pe_portfolios` | Every company held by the same PE firm | 20 credits per record returned |
+| `parent_companies` | Is this company a subsidiary, and of whom? | 70 credits per URL **where a parent is found** — no match, no charge |
+| `pe_ownership` | Is it PE-backed, by which firm, and what deal type? | 70 credits per URL **found to be PE-backed** — no match, no charge |
+| `corporate_families` | Every subsidiary and sister company under a shared parent | 20 credits per record returned (min. 1 per URL) |
+| `pe_portfolios` | Every company held by the same PE firm | 20 credits per record returned (min. 1 per URL) |
 
-`parent_companies` and `pe_ownership` are flat-rate, so the agent can quote you an exact
-cost before spending anything. The other two are priced per output record — the price
-isn't known until the run completes, so the agent reads it off the run and tells you
-before downloading.
+For `parent_companies` and `pe_ownership` you pay only for hits: a URL where nothing is
+discovered costs nothing, so 70 credits × your URL count is the *ceiling*, not the bill.
+The other two are priced per output record. Either way the exact price is known once a
+run completes — the agent reads it off the run and tells you before downloading.
 
 ---
 
@@ -166,12 +189,14 @@ cost" is free, and the agent will ask.
 | `process_batch` | No | Start async runs — one per output type. Returns immediately. |
 | `list_runs` | No | Every run for a batch: status, price, purchase state. |
 | `get_run_status` | No | One run's status and price. Poll this until `completed`. |
-| `download_run` | **Yes** | Buys the results. Returns a presigned CSV URL plus a preview. |
+| `download_run` | **Yes** | Buys the results. Returns a short download link plus a preview. |
 
-The flow is always **submit → process → poll → download**. Results come back as a
-presigned S3 link (1-hour TTL) rather than inline, so a 2-million-row result set never
-touches your agent's context window. The link needs no auth header — hand it straight to
-`curl`, `pandas.read_csv`, or a browser.
+The flow is always **submit → process → poll → download**. Results come back as a short
+download link (`https://api.magellandata.io/dl/…`, valid for 1 hour) rather than inline,
+so a 2-million-row result set never touches your agent's context window. The link needs
+no auth header — hand it straight to `curl`, `pandas.read_csv`, or a browser. In hosted
+chat environments without general internet access (like the claude.ai connector), the
+assistant presents it as a clickable link for you to open rather than fetching it itself.
 
 There's also a **`magellan_playbook` prompt** — a GTM strategy guide covering expansion-
 target ranking, `deal_type` interpretation, and MSA-timing triggers. In Claude Code it shows
@@ -194,8 +219,8 @@ python examples/quickstart.py --urls moosend.com constantcontact.com --type pe_o
 [`accounts.xlsx`](examples/accounts.xlsx) are a 12-row fixture you can point an
 agent at without supplying your own data. The companies span independents, acquired
 subsidiaries, and PE-backed businesses, so each output type returns something. Enriching all
-twelve costs 840 credits per flat-rate output type — cheap enough to validate the pipeline
-for real.
+twelve costs at most 840 credits per match-based output type (only the companies where
+something is found are charged) — cheap enough to validate the pipeline for real.
 
 It stops and asks before the download step, so you can run it end to end without spending
 credits until you mean to.
@@ -267,8 +292,8 @@ Almost always an auth problem rather than a transport one. Confirm the header is
 `Authorization: Bearer mgln_sk_live_...` with the `Bearer ` prefix, and that the key is
 active in the Spotlight dashboard.
 
-**A download link returns 403 with `Request has expired`.**
-Presigned URLs last an hour. Call `download_run` again for a fresh one — re-downloads are
+**A download link says it has expired (HTTP 410).**
+Download links last an hour. Call `download_run` again for a fresh one — re-downloads are
 free.
 
 **A run has been `processing` for a long time.**
@@ -286,14 +311,14 @@ loop. If a run sits past 20 minutes, open an issue with the `run_id`.
 - **Overlapping inputs:** if two input companies share a parent or a PE firm, you're charged
   for both inputs. Every output row carries `input_url`, so deduplicating client-side is
   trivial.
-- **Auth:** API key per request, passed through to the Spotlight API so usage is attributed
-  to the right user. OAuth is planned; see below.
+- **Auth:** every request carries either an API key or an OAuth token (see
+  [Authentication](#authentication)), so usage is always attributed to the right
+  Spotlight account.
 
 ---
 
 ## Roadmap
 
-- OAuth 2.1 for one-click connection from claude.ai and ChatGPT, without hand-pasting keys
 - Listing in the official MCP Registry and downstream directories
 - `last_verified` timestamps on ownership records
 

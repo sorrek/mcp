@@ -31,8 +31,10 @@ introduction to happen.
 
 3. **Resolve ownership.** `submit_batch([anchor_domain])`, then
    `process_batch(batch_id, ["pe_ownership", "parent_companies"])`. Poll
-   `get_run_status` until both runs are `completed`. This costs 140 credits total at
-   download (70 each, flat) — state that and confirm before downloading.
+   `get_run_status` until both runs are `completed`. This costs at most 140 credits at
+   download (70 per run where something was found; a run that finds no parent or no PE
+   owner is free) — read the exact `price` off each completed run, state it, and confirm
+   before downloading.
 
 4. **Branch on what you find:**
    - **PE-backed** → take the firm, `submit_batch([firm_domain])` →

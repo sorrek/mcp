@@ -24,7 +24,8 @@ filesystem instead of calling the tool, name it explicitly:
 > Read `accounts.xlsx` and tell me how many rows have a usable company website. Then tell me
 > what it would cost to find out which of them are PE-backed.
 
-The agent should report the valid-row count and multiply by 70. It shouldn't run anything
+The agent should report the valid-row count and multiply by 70 as the maximum cost —
+only companies actually found to be PE-backed are charged. It shouldn't run anything
 yet. This is the step that tells you whether it's handling cost responsibly.
 
 ---

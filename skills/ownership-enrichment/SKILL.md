@@ -14,19 +14,22 @@ they gave you.
    `company_url`. Report how many rows have a usable domain and how many don't — rows
    without one can't be enriched and shouldn't be silently dropped.
 
-2. **Quote the cost up front.** `parent_companies` and `pe_ownership` are both flat 70
-   credits per URL, so the arithmetic is exact before anything runs:
+2. **Quote the cost ceiling up front.** `parent_companies` and `pe_ownership` are both 70
+   credits per URL *where something is found* — a URL with no parent / no PE owner is
+   free. That means you can state an exact maximum before anything runs:
 
-   > 200 valid domains × 70 credits × 2 output types = **28,000 credits**
+   > 200 valid domains × 70 credits × 2 output types = **at most 28,000 credits** —
+   > less if some companies have no parent or aren't PE-backed. The exact price is on
+   > each completed run before downloading.
 
-   Check the balance with `check_credits` and confirm the user wants to spend it. If they
-   only need one of the two, say so — it halves the cost.
+   Check the balance with `check_credits` and confirm the user wants to proceed. If they
+   only need one of the two types, say so — it halves the ceiling.
 
 3. **Run the pipeline.** `submit_batch(domains)` → `process_batch(batch_id, types)` → poll
    `get_run_status` every 10–30 seconds until `completed`. Large batches take minutes.
    Don't poll in a tight loop.
 
-4. **Download and join.** Fetch the presigned CSV (no auth header needed) and join back to
+4. **Download and join.** Fetch the CSV from the download link (no auth header needed) and join back to
    the original rows on `input_url`. Preserve every original column and every original row,
    including the ones that couldn't be enriched — leave those cells blank rather than
    dropping the row.
@@ -53,5 +56,5 @@ they gave you.
 
 - Batches cap at 5,000 URLs. Chunk larger lists and tell the user you're doing it.
 - Never overwrite the user's source file. Always write a new one.
-- If a download link has expired (HTTP 403 with `Request has expired`), just call
+- If a download link has expired (HTTP 410, "link has expired"), just call
   `download_run` again — re-downloads are free.
