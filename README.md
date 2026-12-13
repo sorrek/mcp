@@ -188,8 +188,8 @@ server, and the join back to your file happens locally. See the
 | --- | --- | --- |
 | `parent_companies` | Is this company a subsidiary, and of whom? | 70 credits per URL **where a parent is found** — no match, no charge |
 | `pe_ownership` | Is it PE-backed, by which firm, and what deal type? | 70 credits per URL **found to be PE-backed** — no match, no charge |
-| `corporate_families` | Every subsidiary and sister company under a shared parent | 20 credits per record returned (min. 1 per URL) |
-| `pe_portfolios` | Every company held by the same PE firm | 20 credits per record returned (min. 1 per URL) |
+| `corporate_families` | Every subsidiary and sister company under a shared parent | 20 credits per record returned (none found, no charge) |
+| `pe_portfolios` | Every company held by the same PE firm | 20 credits per record returned (none found, no charge) |
 
 For `parent_companies` and `pe_ownership` you pay only for hits: a URL where nothing is
 discovered costs nothing, so 70 credits × your URL count is the *ceiling*, not the bill.
@@ -208,7 +208,8 @@ quietly burning your balance:
 - **Credits are charged at exactly one point:** `download_run`. Nothing before it costs
   anything.
 - **The agent surfaces the price first.** Every run carries a `price` field, and the server
-  instructs connected clients to state that number and wait for you before downloading.
+  instructs connected clients to read it and state it before every download. If you
+  haven't already told the agent to go ahead, it waits for your OK.
 - **Re-downloads are free, forever.** Once a run is purchased it stays purchased. If a
   download link expires, just ask again — no second charge.
 
