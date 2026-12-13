@@ -29,21 +29,22 @@ introduction to happen.
 2. **Check the balance.** Call `check_credits` first. It's free, and it prevents starting a
    pipeline you can't finish.
 
-3. **Resolve ownership.** `submit_batch([anchor_domain])`, then
-   `process_batch(batch_id, ["pe_ownership", "parent_companies"])`. Poll
-   `get_run_status` until both runs are `completed`. This costs at most 140 credits at
-   download (70 per run where something was found; a run that finds no parent or no PE
-   owner is free) — read the exact `price` off each completed run, state it, and confirm
-   before downloading.
+3. **Pull both graphs in one batch.** You don't need to look up the owner first:
+   `pe_portfolios` and `corporate_families` both accept the anchor's own domain and walk
+   to its PE firm(s) or parent for you. `submit_batch([anchor_domain])`, then
+   `process_batch(batch_id, ["pe_portfolios", "corporate_families"])`, and poll
+   `get_run_status` until both are `completed`. All of this is free.
 
-4. **Branch on what you find:**
-   - **PE-backed** → take the firm, `submit_batch([firm_domain])` →
-     `process_batch(batch_id, ["pe_portfolios"])`. This is priced per record, so read the
-     `price` off the completed run and surface it before downloading.
-   - **Has a corporate parent** → take the parent, then
-     `process_batch(batch_id, ["corporate_families"])`. Also per record.
-   - **Neither** → say so plainly. A standalone independent company has no ownership graph
+4. **Quote, then let the user choose.** Read each completed run's `price` and
+   `output_count`:
+   - A run with price 0 found nothing: the anchor has no PE owner, or no corporate family.
+     If both are 0, say so plainly. A standalone independent company has no ownership graph
      to walk, and this play doesn't apply. Don't pad the answer.
+   - Otherwise state both prices (20 credits per record) and ask which to buy. If the
+     anchor is owned by more than one PE firm, `pe_portfolios` returns all of their
+     holdings combined, so it can be large. Download only what the user approves.
+   - The rows themselves name the PE firm, `deal_type` and parent company, so there's no
+     need to also buy `pe_ownership` or `parent_companies` for this play.
 
 5. **Rank the results.** Don't hand back raw rows. Order them by:
    - **Similarity to the anchor** — same industry and rough size band first
@@ -58,16 +59,19 @@ introduction to happen.
 ## Output shape
 
 ```
-Anchor: Moosend (moosend.com) — acquired by Sitecore, 2021
+Anchor: <Anchor Co> (<anchor domain>) — <relationship from the downloaded rows, e.g.
+"subsidiary of <Parent>" or "held by <PE firm> (<deal_type>)">
 
-Warm targets via corporate family (12 found, 4 already in your CRM):
+Warm targets via <corporate family | PE portfolio> (<n> found, <m> already in your CRM):
 
 | Company | Domain | Relationship | Why now |
 |---|---|---|---|
-| ... | ... | Sister company under Sitecore | Same buyer persona, shared procurement |
+| ... | ... | Sister company under <Parent> | Same buyer persona, shared procurement |
 
-Start with X. You can reference the Moosend rollout directly — same parent, and their
+Start with X. You can reference the <Anchor Co> rollout directly — same parent, and their
 procurement runs through the same team.
+
+Only state ownership facts that come from downloaded results, never from memory.
 ```
 
 ## Cautions

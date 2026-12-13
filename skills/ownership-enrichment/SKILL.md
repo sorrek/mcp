@@ -54,6 +54,11 @@ they gave you.
 
 ## Cautions
 
+- A company with more than one PE owner gets one `pe_ownership` row per owner, so the file
+  can have more rows than the input. Charging is per input URL found to be PE-backed, not
+  per row: 12 inputs can return 14 rows and charge for 6. Explain this if the counts
+  differ, and when joining, keep one row per original account (e.g. join the firms with
+  "; ").
 - Batches cap at 5,000 URLs. Chunk larger lists and tell the user you're doing it.
 - Never overwrite the user's source file. Always write a new one.
 - If a download link has expired (HTTP 410, "link has expired"), just call
