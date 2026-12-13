@@ -10,8 +10,13 @@ sell to, and where the whitespace is.
 
 ## Steps
 
-1. **Get the firm's domain.** Portfolio lookups key off the firm's website, not its name.
-   If the user says "Vista" or "Thoma Bravo," ask for or confirm the domain.
+1. **Get a domain to start from.** Lookups key off a website, not a name. Either works:
+   - **The PE firm's domain.** If the user says "Vista" or "Thoma Bravo," ask for or
+     confirm it.
+   - **The domain of a company the firm holds**, e.g. "what does the firm that owns
+     constantcontact.com own?" The lookup walks to the owner(s) for you. If that company
+     has several PE owners, the result combines all of their portfolios, so tell the user
+     and use the `pe_firm_name` column to split them.
 
 2. **Check credits.** Free, and portfolio runs can be large.
 
