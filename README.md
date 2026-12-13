@@ -76,6 +76,13 @@ Install the plugin from this repo's marketplace (MCP connection plus skills):
 Then run `/mcp`, choose **magellan-data**, and sign in with your Spotlight account in the
 browser window that opens.
 
+To add just the MCP server without the skills, run this in your terminal, then sign in
+through `/mcp`. No key is needed:
+
+```bash
+claude mcp add --transport http magellan-data https://spotlight-mcp.magellandata.io/mcp
+```
+
 To connect with an API key instead, generate one in the Spotlight dashboard, put it in the
 `MAGELLAN_API_KEY` environment variable, and add the server directly:
 
@@ -156,10 +163,11 @@ from the directory, you'll be sent to Spotlight to sign in and approve access (t
 "connect, sign in, allow" flow), and the client handles tokens from there. Usage is billed
 to the Spotlight account you approved with.
 
-Claude Code supports the same OAuth sign-in through the plugin.
+Claude Code supports the same OAuth sign-in, through the plugin or a plain `claude mcp add`
+with no key.
 
-**API keys** are for clients configured by hand, such as Cursor, VS Code, or Claude Code
-without the plugin, and for the REST API. Generate a key in the
+**API keys** are for Cursor, VS Code, and other clients configured by hand, for headless
+or scripted use, and for the REST API. Generate a key in the
 [Spotlight dashboard](https://app.magellandata.io) and pass it as a Bearer token in the
 `Authorization` header, as shown in the quick start above. Keep it in an environment
 variable or a prompted input, never in a committed file. Usage is billed to the key that
