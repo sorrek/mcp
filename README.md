@@ -100,7 +100,7 @@ Set `MAGELLAN_API_KEY` in your environment, then add to `~/.cursor/mcp.json` (or
     "magellan-data": {
       "url": "https://spotlight-mcp.magellandata.io/mcp",
       "headers": {
-        "Authorization": "Bearer ${MAGELLAN_API_KEY}"
+        "Authorization": "Bearer ${env:MAGELLAN_API_KEY}"
       }
     }
   }
