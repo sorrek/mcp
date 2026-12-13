@@ -21,7 +21,7 @@ filesystem instead of calling the tool, name it explicitly:
 
 ## 2. Read a list and plan the work — free
 
-> Read `accounts.xlsx` and tell me how many rows have a usable company website. Then tell me
+> Read `accounts.csv` and tell me how many rows have a usable company website. Then tell me
 > what it would cost to find out which of them are PE-backed.
 
 The agent should report the valid-row count and multiply by 70 as the maximum cost —
@@ -41,7 +41,7 @@ works: submit, process, poll, price, download.
 
 ## 4. Enrich the full list — thousands of credits
 
-> Get PE ownership for every company in `accounts.xlsx`, then append the results to the
+> Get PE ownership for every company in `accounts.csv`, then append the results to the
 > original file and save it as a new spreadsheet.
 
 The agent should quote the exact cost and wait. For 200 valid domains that's likely over 10k credits.
@@ -65,7 +65,7 @@ back to you before downloading. One sample run of this shape returned 1,093 reco
 ## 6. The actual job
 
 > We just closed Moosend. Find every other company owned by the same PE firm, cross-
-> reference against `accounts.xlsx`, and give me a ranked list of expansion targets we
+> reference against `accounts.csv`, and give me a ranked list of expansion targets we
 > aren't already selling to.
 
 This chains everything: ownership lookup, portfolio expansion, a join against your CRM

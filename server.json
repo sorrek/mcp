@@ -16,7 +16,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token using your Magellan Data API key (mgln_sk_live_...), generated in the Spotlight dashboard.",
+          "description": "Bearer token using your Magellan Data API key, generated in the Spotlight dashboard.",
           "isRequired": true,
           "isSecret": true
         }

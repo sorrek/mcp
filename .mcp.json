@@ -3,8 +3,9 @@
     "magellan-data": {
       "type": "http",
       "url": "https://spotlight-mcp.magellandata.io/mcp",
-      "headers": {
-        "Authorization": "Bearer ${MAGELLAN_API_KEY}"
+      "oauth": {
+        "clientId": "claude-code",
+        "callbackPort": 47821
       }
     }
   }

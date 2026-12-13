@@ -14,8 +14,9 @@ MCP-compatible client to [Magellan Data](https://magellandata.io)'s Spotlight pl
 and ask who owns whom — parent companies, PE backing, corporate families, and portfolio
 siblings — over lists of thousands of companies at a time.
 
-Hosted server. No install. Connect with an API key, or via OAuth from hosted
-connectors like claude.ai.
+Hosted server. No install. In Claude, add the Magellan Data plugin or connector from the
+directory and sign in with your Spotlight account (OAuth). No key to copy. Local clients
+such as Claude Code, Cursor, and VS Code can also connect with an API key.
 
 ```
 https://spotlight-mcp.magellandata.io/mcp
@@ -49,18 +50,39 @@ finish, checking the price, and joining results back to your original file by `i
 
 ## Quick start
 
-**1. Get an API key.** Sign up at [magellandata.io](https://magellandata.io) and generate a
-key from the Spotlight dashboard. Keys look like `mgln_sk_live_…`. Every key carries its own
-credit balance, and usage is billed to the key that made the call.
+**1. Create a Spotlight account.** Sign up at [app.magellandata.io](https://app.magellandata.io).
+New accounts start with free credits.
 
 **2. Connect your client.**
 
 <details open>
+<summary><b>Claude (claude.ai and Claude Desktop)</b></summary>
+
+Find **Magellan Data** in Claude's directory and add it. You'll be sent to Spotlight to sign
+in and approve access, and Claude handles tokens from there. The plugin also adds the three
+[skills](#skills) below.
+</details>
+
+<details>
 <summary><b>Claude Code</b></summary>
+
+Install the plugin from this repo's marketplace (MCP connection plus skills):
+
+```bash
+/plugin marketplace add sorrek/mcp
+/plugin install magellan-data@magellan-data
+```
+
+Then run `/mcp`, choose **magellan-data**, and sign in with your Spotlight account. Claude
+Code opens your browser and receives the sign-in on `localhost:47821`, so that port needs
+to be free.
+
+To connect with an API key instead, generate one in the Spotlight dashboard, put it in the
+`MAGELLAN_API_KEY` environment variable, and add the server directly:
 
 ```bash
 claude mcp add --transport http magellan-data https://spotlight-mcp.magellandata.io/mcp \
-  --header "Authorization: Bearer mgln_sk_live_YOUR_KEY"
+  --header "Authorization: Bearer $MAGELLAN_API_KEY"
 
 claude mcp list   # expect: magellan-data ... ✓ Connected
 ```
@@ -69,7 +91,8 @@ claude mcp list   # expect: magellan-data ... ✓ Connected
 <details>
 <summary><b>Cursor</b></summary>
 
-Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+Set `MAGELLAN_API_KEY` in your environment, then add to `~/.cursor/mcp.json` (or
+`.cursor/mcp.json` in a project). This is the same as [`mcp.json`](mcp.json) in this repo:
 
 ```json
 {
@@ -77,7 +100,7 @@ Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
     "magellan-data": {
       "url": "https://spotlight-mcp.magellandata.io/mcp",
       "headers": {
-        "Authorization": "Bearer mgln_sk_live_YOUR_KEY"
+        "Authorization": "Bearer ${MAGELLAN_API_KEY}"
       }
     }
   }
@@ -88,7 +111,7 @@ Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
 <details>
 <summary><b>VS Code</b></summary>
 
-Add to `.vscode/mcp.json` — this prompts for the key rather than storing it in the file:
+Add to `.vscode/mcp.json`. This prompts for the key rather than storing it in the file:
 
 ```json
 {
@@ -96,7 +119,7 @@ Add to `.vscode/mcp.json` — this prompts for the key rather than storing it in
     {
       "type": "promptString",
       "id": "magellanKey",
-      "description": "Magellan Data API key (mgln_sk_live_...)",
+      "description": "Magellan Data API key",
       "password": true
     }
   ],
@@ -115,7 +138,8 @@ Add to `.vscode/mcp.json` — this prompts for the key rather than storing it in
 <summary><b>Any other MCP client</b></summary>
 
 The server speaks **Streamable HTTP** and is stateless. Point any compliant client at
-`https://spotlight-mcp.magellandata.io/mcp` with an `Authorization: Bearer <key>` header.
+`https://spotlight-mcp.magellandata.io/mcp` with an `Authorization: Bearer <your API key>`
+header.
 </details>
 
 **3. Verify.** Ask your agent: *"Check my Magellan Data credit balance."* If it comes back
@@ -125,23 +149,37 @@ with a number, you're connected. That call is free.
 
 ## Authentication
 
-Two methods are supported; use whichever fits how you're connecting.
+Two methods are supported. Use whichever fits how you're connecting.
 
-**API keys** (`mgln_sk_live_…`) — for local and CLI clients like Claude Code, Cursor, or
-anything you configure by hand. Generate a key in the
-[Spotlight dashboard](https://magellandata.io) and pass it as a Bearer token in the
-`Authorization` header, as shown in the quick start above. Usage is billed to the key
-that made the call.
+**OAuth 2.1** is the primary method, used by hosted connectors such as claude.ai and
+ChatGPT. There's nothing OAuth-specific to set up on your side: when you add the connector
+from the directory, you'll be sent to Spotlight to sign in and approve access (the usual
+"connect, sign in, allow" flow), and the client handles tokens from there. Usage is billed
+to the Spotlight account you approved with.
 
-**OAuth 2.1** — for hosted connectors such as claude.ai and ChatGPT. There's nothing
-OAuth-specific to set up on your side: when you add the connector (from the directory,
-or as a custom connector where the platform holds the client credentials), you'll be
-sent to Spotlight to sign in and approve access — the usual "connect, sign in, allow"
-flow — and the client handles tokens from there. Usage is billed to the Spotlight
-account you approved with.
+Claude Code supports the same OAuth sign-in through the plugin.
 
-Either way, every request is authenticated and attributed to one Spotlight account —
-the two methods differ only in how the credential reaches the server.
+**API keys** are for clients configured by hand, such as Cursor, VS Code, or Claude Code
+without the plugin, and for the REST API. Generate a key in the
+[Spotlight dashboard](https://app.magellandata.io) and pass it as a Bearer token in the
+`Authorization` header, as shown in the quick start above. Keep it in an environment
+variable or a prompted input, never in a committed file. Usage is billed to the key that
+made the call.
+
+Either way, every request is authenticated and attributed to one Spotlight account.
+The two methods differ only in how the credential reaches the server.
+
+---
+
+## Data and privacy
+
+The plugin sends the company website URLs you ask about, plus the batch, run, and
+output-type identifiers needed to process them, to Magellan Data's hosted server at
+`spotlight-mcp.magellandata.io`, which uses `api.magellandata.io`. Results come back as
+short-lived download links on `api.magellandata.io`. Nothing else from your conversation
+or files is sent: when you hand the agent a spreadsheet, only the URL column goes to the
+server, and the join back to your file happens locally. See the
+[privacy policy](https://magellandata.io/privacy-policy).
 
 ---
 
@@ -211,12 +249,11 @@ API directly — useful for understanding what the agent is doing under the hood
 wiring Magellan Data into a non-agentic pipeline.
 
 ```bash
-export MAGELLAN_API_KEY=mgln_sk_live_YOUR_KEY
+export MAGELLAN_API_KEY=<your API key>
 python examples/quickstart.py --urls moosend.com constantcontact.com --type pe_ownership
 ```
 
-[`examples/accounts.csv`](examples/accounts.csv) and
-[`accounts.xlsx`](examples/accounts.xlsx) are a 12-row fixture you can point an
+[`examples/accounts.csv`](examples/accounts.csv) is a 12-row fixture you can point an
 agent at without supplying your own data. The companies span independents, acquired
 subsidiaries, and PE-backed businesses, so each output type returns something. Enriching all
 twelve costs at most 840 credits per match-based output type (only the companies where
@@ -234,8 +271,11 @@ increasing order of ambition, with the expected cost of each noted up front.
 
 The [`skills/`](skills/) directory holds task-focused playbooks that turn raw tool output
 into a finished deliverable — a ranked target list, a coverage map, an enriched
-spreadsheet — instead of JSON. Clients that support skills can load them from this repo;
-clients that don't can still be pointed at the markdown directly.
+spreadsheet — instead of JSON. They ship with the Magellan Data plugin: Claude loads them
+on its own when a request matches, and in Claude Code you can also run them directly as
+`/magellan-data:account-expansion`, `/magellan-data:pe-portfolio-map`, and
+`/magellan-data:ownership-enrichment`. Clients without skill support can be pointed at the
+markdown directly.
 
 | Skill | Produces |
 | --- | --- |
@@ -248,8 +288,8 @@ clients that don't can still be pointed at the markdown directly.
 ## Repository contents
 
 ```
-.mcp.json                     MCP registration (Claude Code, Codex)
-mcp.json                      MCP registration (Cursor)
+.mcp.json                     Plugin MCP registration (OAuth, no key)
+mcp.json                      MCP registration (Cursor, reads MAGELLAN_API_KEY)
 .vscode/mcp.json              MCP registration (VS Code, prompts for key)
 .claude-plugin/
   plugin.json                 Claude plugin metadata
@@ -259,8 +299,7 @@ skills/*/SKILL.md             Task playbooks
 examples/
   quickstart.py               Full pipeline against the REST API
   PROMPTS.md                  Agent prompt walkthrough
-  accounts.csv         12-row test fixture
-  accounts.xlsx        Same fixture, spreadsheet form
+  accounts.csv                12-row test fixture
 assets/
   logo.png                    Wordmark, navy (for light backgrounds)
   logo-light.png              Wordmark, white (for dark backgrounds)
@@ -288,9 +327,12 @@ opening an event stream, so a server like this one that doesn't offer streams an
 call `check_credits` — that's free and exercises the whole auth path.
 
 **My client connects but lists no tools.**
-Almost always an auth problem rather than a transport one. Confirm the header is
-`Authorization: Bearer mgln_sk_live_...` with the `Bearer ` prefix, and that the key is
-active in the Spotlight dashboard.
+Almost always an auth problem rather than a transport one. With OAuth, remove and re-add
+the connector to sign in again. With an API key, confirm the header is
+`Authorization: Bearer <your API key>` with the `Bearer ` prefix, that the environment
+variable is actually set where the client runs, and that the key is active in the
+Spotlight dashboard. A client that sends an `Authorization` header won't fall back to
+OAuth, so don't set both.
 
 **A download link says it has expired (HTTP 410).**
 Download links last an hour. Call `download_run` again for a fresh one — re-downloads are
@@ -311,7 +353,7 @@ loop. If a run sits past 20 minutes, open an issue with the `run_id`.
 - **Overlapping inputs:** if two input companies share a parent or a PE firm, you're charged
   for both inputs. Every output row carries `input_url`, so deduplicating client-side is
   trivial.
-- **Auth:** every request carries either an API key or an OAuth token (see
+- **Auth:** every request carries either an OAuth token or an API key (see
   [Authentication](#authentication)), so usage is always attributed to the right
   Spotlight account.
 

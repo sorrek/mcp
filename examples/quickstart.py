@@ -5,7 +5,7 @@ This is the same flow the MCP server exposes as tools, written out plainly so yo
 can see what an agent is doing on your behalf — or wire Magellan Data into a
 pipeline that has no agent in it at all.
 
-    export MAGELLAN_API_KEY=mgln_sk_live_...
+    export MAGELLAN_API_KEY=<your API key>
     python quickstart.py --urls moosend.com constantcontact.com --type pe_ownership
 
 Nothing costs credits until the download step, and the script stops to ask before

@@ -1,5 +1,6 @@
 {
   "name": "magellan-data",
+  "description": "Magellan Data plugins for Claude: corporate ownership intelligence for GTM teams.",
   "owner": {
     "name": "Magellan Data",
     "url": "https://magellandata.io"

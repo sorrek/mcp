@@ -3,7 +3,7 @@
     {
       "type": "promptString",
       "id": "magellanKey",
-      "description": "Magellan Data API key (mgln_sk_live_...)",
+      "description": "Magellan Data API key",
       "password": true
     }
   ],
