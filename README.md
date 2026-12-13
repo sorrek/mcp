@@ -73,9 +73,8 @@ Install the plugin from this repo's marketplace (MCP connection plus skills):
 /plugin install magellan-data@magellan-data
 ```
 
-Then run `/mcp`, choose **magellan-data**, and sign in with your Spotlight account. Claude
-Code opens your browser and receives the sign-in on `localhost:47821`, so that port needs
-to be free.
+Then run `/mcp`, choose **magellan-data**, and sign in with your Spotlight account in the
+browser window that opens.
 
 To connect with an API key instead, generate one in the Spotlight dashboard, put it in the
 `MAGELLAN_API_KEY` environment variable, and add the server directly:

@@ -2,11 +2,7 @@
   "mcpServers": {
     "magellan-data": {
       "type": "http",
-      "url": "https://spotlight-mcp.magellandata.io/mcp",
-      "oauth": {
-        "clientId": "claude-code",
-        "callbackPort": 47821
-      }
+      "url": "https://spotlight-mcp.magellandata.io/mcp"
     }
   }
 }
