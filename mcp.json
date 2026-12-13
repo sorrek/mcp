@@ -3,7 +3,7 @@
     "magellan-data": {
       "url": "https://spotlight-mcp.magellandata.io/mcp",
       "headers": {
-        "Authorization": "Bearer ${MAGELLAN_API_KEY}"
+        "Authorization": "Bearer ${env:MAGELLAN_API_KEY}"
       }
     }
   }
